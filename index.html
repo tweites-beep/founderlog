@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>March 2026 — Velocity Agentic™</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #C9A84C; --gold-light: #E2C97E; --gold-pale: #F5E9C4;
+    --black: #0A0A0A; --ink: #111111; --surface: #161616; --surface2: #1E1E1E;
+    --text: #E8E0D0; --muted: #6B6355; --border: rgba(201,168,76,0.2); --red: #C94C4C; --pink: #E20074;
+  }
+  html, body { height: 100%; background: var(--black); color: var(--text); font-family: 'Jost', sans-serif; font-weight: 300; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.6; }
+
+  .wrapper { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  header { text-align: center; margin-bottom: 48px; animation: fadeDown 0.7s ease both; position: relative; }
+  header .eyebrow { font-size: 10px; font-weight: 400; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+  header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(52px, 9vw, 88px); font-weight: 300; line-height: 0.95; color: var(--gold-pale); }
+  header h1 em { font-style: italic; color: var(--gold-light); }
+  .divider { display: flex; align-items: center; gap: 14px; margin: 18px auto 0; width: fit-content; }
+  .divider::before, .divider::after { content: ''; width: 60px; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); }
+  .divider::after { background: linear-gradient(to left, transparent, var(--gold)); }
+  .divider span { font-size: 8px; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; }
+  .subtitle { font-size: 11px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-top: 14px; }
+
+  .log-btn { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 8px; background: none; border: 1px solid var(--border); color: var(--gold); padding: 10px 16px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; transition: all 0.2s; border-radius: 1px; }
+  .log-btn:hover { background: rgba(201,168,76,0.08); border-color: var(--gold); }
+  .log-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  .cal-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; animation: fadeUp 0.7s 0.15s ease both; }
+  .day-headers { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .day-header { padding: 14px 0; text-align: center; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-weight: 400; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-cell { min-height: 90px; padding: 12px 14px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); position: relative; cursor: default; transition: background 0.2s; }
+  .cal-cell:nth-child(7n) { border-right: none; }
+  .cal-cell.empty { background: rgba(0,0,0,0.2); }
+  .cal-cell.has-data { cursor: pointer; }
+  .cal-cell.has-data:hover { background: rgba(201,168,76,0.06); }
+  .cal-cell.has-data .day-num { color: var(--gold-light); }
+  .cal-cell.today .day-num { color: var(--pink); }
+  .cal-cell.today .day-num::after { content: ''; display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--pink); margin: 4px auto 0; }
+  .cal-cell.today .dot { background: var(--pink); }
+  .cal-cell.active { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.4); }
+  .day-num { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--muted); line-height: 1; text-align: right; }
+  .task-pill { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.7; transition: opacity 0.2s; }
+  .cal-cell.has-data:hover .dot { opacity: 1; }
+  .task-count { font-size: 9px; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; margin-top: 6px; opacity: 0.8; }
+
+  .legend { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); animation: fadeUp 0.7s 0.3s ease both; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); opacity: 0.7; }
+  .legend-ring { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--gold); }
+
+  /* DRAWER */
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.35s; backdrop-filter: blur(3px); }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(520px, 100vw); background: var(--surface); border-left: 1px solid var(--border); z-index: 101; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); display: flex; flex-direction: column; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { padding: 32px 36px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--ink); position: relative; }
+  .drawer-eyebrow { font-size: 9px; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .drawer-title { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--gold-pale); line-height: 1; }
+  .drawer-title em { font-style: italic; color: var(--gold-light); }
+  .drawer-close { position: absolute; top: 28px; right: 28px; background: none; border: 1px solid var(--border); color: var(--muted); width: 34px; height: 34px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border-radius: 1px; }
+  .drawer-close:hover { border-color: var(--gold); color: var(--gold); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 28px 36px 40px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .section-block { margin-bottom: 28px; animation: fadeUp 0.4s ease both; }
+  .section-label { font-size: 9px; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .section-label .num { width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; color: var(--gold); flex-shrink: 0; }
+  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; font-size: 13px; color: var(--text); line-height: 1.5; }
+  .task-item::before { content: '✓'; color: var(--gold); font-size: 10px; flex-shrink: 0; margin-top: 2px; opacity: 0.8; }
+  .note { font-size: 11px; color: var(--muted); font-style: italic; padding: 6px 0 0 20px; }
+  .empty-day { text-align: center; padding: 48px 0; color: var(--muted); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; }
+  .empty-day span { display: block; font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; font-style: italic; color: rgba(201,168,76,0.2); margin-bottom: 10px; letter-spacing: 0; }
+  .source-badge { display: inline-block; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid var(--border); padding: 2px 6px; border-radius: 1px; vertical-align: middle; }
+  .source-badge.manual { color: var(--gold); border-color: rgba(201,168,76,0.35); }
+  .source-badge.ai-parsed { color: #E20074; border-color: rgba(226,0,116,0.35); }
+
+  /* MODALS */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(6px); padding: 20px; }
+  .modal-bg.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--surface); border: 1px solid var(--border); width: 100%; max-width: 480px; border-radius: 2px; overflow: hidden; transform: translateY(20px); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); }
+  .modal-bg.open .modal { transform: translateY(0); }
+  .modal-top { background: var(--ink); padding: 28px 32px 22px; border-bottom: 1px solid var(--border); position: relative; }
+  .modal-eyebrow { font-size: 9px; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 300; color: var(--gold-pale); }
+  .modal-x { position: absolute; top: 22px; right: 22px; background: none; border: 1px solid var(--border); color: var(--muted); width: 30px; height: 30px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border-radius: 1px; }
+  .modal-x:hover { border-color: var(--gold); color: var(--gold); }
+  .modal-body { padding: 28px 32px 32px; max-height: 70vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .field input, .field textarea, .field select { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 300; outline: none; transition: border-color 0.2s; border-radius: 1px; -webkit-appearance: none; appearance: none; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); }
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  .field select option { background: var(--ink); }
+  .field .hint { font-size: 10px; color: var(--muted); margin-top: 5px; font-style: italic; }
+  .err-msg { font-size: 10px; color: var(--red); letter-spacing: 0.1em; margin-top: 8px; display: none; }
+  .err-msg.show { display: block; }
+
+  .sections-list { margin-bottom: 16px; }
+  .section-entry { background: var(--ink); border: 1px solid var(--border); border-radius: 1px; padding: 16px; margin-bottom: 12px; }
+  .section-entry-label { font-size: 9px; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .remove-section { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; transition: color 0.2s; font-family: 'Jost', sans-serif; }
+  .remove-section:hover { color: var(--red); }
+  .add-section-btn { width: 100%; background: none; border: 1px dashed rgba(201,168,76,0.3); color: var(--muted); padding: 10px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; transition: all 0.2s; border-radius: 1px; margin-bottom: 22px; }
+  .add-section-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-row { display: flex; gap: 10px; }
+  .btn { padding: 12px 24px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: all 0.2s; border: 1px solid; }
+  .btn-primary { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 500; }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost { background: none; color: var(--muted); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface); border: 1px solid var(--gold); color: var(--gold-pale); padding: 12px 28px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; z-index: 300; opacity: 0; transition: all 0.3s; pointer-events: none; border-radius: 1px; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .entry-modal-inner { max-width: 560px; }
+  .mode-tab { background: none; border: 1px solid var(--border); color: var(--muted); padding: 7px 16px; font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: all 0.2s; }
+  .mode-tab.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+  .mode-tab:hover { border-color: var(--gold); color: var(--gold); }
+  .ai-panel { display: none; }
+  .ai-panel.visible { display: block; }
+  .manual-panel { display: block; }
+  .manual-panel.hidden { display: none; }
+  .parse-result { background: var(--ink); border: 1px solid var(--border); border-radius: 1px; padding: 14px 16px; margin-bottom: 16px; }
+  .parse-result-label { font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .parse-section-preview { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .parse-section-preview:last-child { border-bottom: none; }
+  .parse-section-title { font-size: 11px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .parse-section-tasks { font-size: 10px; color: var(--muted); line-height: 1.5; }
+  .api-key-row { display: flex; gap: 8px; align-items: flex-end; }
+  .api-key-row .field { flex: 1; margin-bottom: 0; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* WEEKLY SUMMARY CELL */
+  .summary-cell { background: rgba(201,168,76,0.04); border-right: none; cursor: default; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .summary-label { font-size: 7px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .summary-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .summary-list li { font-size: 10px; color: rgba(232,224,208,0.65); line-height: 1.4; padding-left: 12px; position: relative; }
+  .summary-list li::before { content: '\2192'; position: absolute; left: 0; color: var(--gold); font-size: 9px; opacity: 0.8; }
+
+  
+  /* MONTH NAVIGATION */
+  .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; animation: fadeDown 0.5s ease both; }
+  .month-nav-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--gold-pale); letter-spacing: 0.02em; }
+  .month-nav-title em { font-style: italic; color: var(--gold-light); }
+  .month-arrow { background: none; border: 1px solid var(--border); color: var(--muted); width: 36px; height: 36px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border-radius: 1px; }
+  .month-arrow:hover { border-color: var(--gold); color: var(--gold); }
+  .month-arrow:disabled { opacity: 0.2; cursor: default; }
+
+  /* CELEBRATION OVERLAY */
+  .celebrate-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 500; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; padding: 24px; }
+  .celebrate-bg.open { opacity: 1; pointer-events: all; }
+  .celebrate-card { background: var(--ink); border: 1px solid var(--gold); max-width: 420px; width: 100%; padding: 40px 36px; text-align: center; border-radius: 2px; transform: scale(0.92); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1); }
+  .celebrate-bg.open .celebrate-card { transform: scale(1); }
+  .celebrate-star { font-size: 36px; margin-bottom: 16px; display: block; animation: pulse 1.5s ease infinite; }
+  .celebrate-headline { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--gold-pale); line-height: 1.1; margin-bottom: 12px; }
+  .celebrate-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 20px; }
+  .celebrate-prompt { font-family: 'Georgia', serif; font-size: 14px; color: var(--text); line-height: 1.6; font-style: italic; margin-bottom: 24px; padding: 16px; background: rgba(201,168,76,0.06); border-left: 2px solid var(--gold); text-align: left; }
+  .celebrate-cta { width: 100%; background: var(--gold); color: var(--black); border: none; padding: 13px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; font-weight: 500; border-radius: 1px; transition: background 0.2s; margin-bottom: 10px; }
+  .celebrate-cta:hover { background: var(--gold-light); }
+  .celebrate-skip { background: none; border: none; color: var(--muted); font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+  /* SPEAKLAB NUDGE */
+  .speaklab-nudge { background: rgba(226,0,116,0.05); border: 1px solid rgba(226,0,116,0.2); padding: 12px 18px; margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 1px; animation: fadeUp 0.5s 0.4s ease both; flex-wrap: wrap; }
+  .speaklab-nudge-text { font-size: 11px; color: var(--muted); font-style: italic; }
+  .speaklab-nudge-link { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--pink); text-decoration: none; border-bottom: 1px solid rgba(226,0,116,0.3); padding-bottom: 1px; white-space: nowrap; }
+
+  /* AUDIO UPLOAD */
+  .audio-upload-area { border: 1px dashed rgba(201,168,76,0.3); padding: 14px; text-align: center; cursor: pointer; transition: all 0.2s; border-radius: 1px; margin-bottom: 14px; }
+  .audio-upload-area:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .audio-upload-area input { display: none; }
+  .audio-upload-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+  .audio-upload-label span { color: var(--gold); }
+  .audio-file-name { font-size: 11px; color: var(--gold); margin-top: 6px; font-style: italic; }
+
+  /* PREMIUM GATE */
+  .premium-gate { background: rgba(201,168,76,0.05); border: 1px solid var(--border); padding: 32px 20px; text-align: center; }
+  .premium-gate-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold-pale); margin-bottom: 8px; }
+  .premium-gate-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; }
+
+  /* DRAWER FOOTER */
+  .drawer-footer { flex-shrink: 0; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--ink); }
+  .summary-trigger-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: none; border: 1px solid rgba(201,168,76,0.35); color: var(--gold); padding: 13px 20px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; border-radius: 1px; transition: all 0.25s; }
+  .summary-trigger-btn:hover { background: rgba(201,168,76,0.08); border-color: var(--gold); }
+  .summary-trigger-icon { font-size: 11px; }
+  .summary-trigger-arrow { font-size: 14px; margin-left: auto; opacity: 0.6; }
+
+  /* DAILY SUMMARY CARD */
+  .summary-card-btn { position: absolute; bottom: 8px; right: 8px; background: none; border: none; cursor: pointer; padding: 0; opacity: 0; transition: opacity 0.2s; }
+  .cal-cell.has-data:hover .summary-card-btn { opacity: 1; }
+  .summary-card-btn svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 2; }
+  .summary-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(8px); }
+  .summary-modal-bg.open { opacity: 1; pointer-events: all; }
+  .summary-card { background: var(--ink); border: 1px solid rgba(201,168,76,0.4); max-width: 480px; width: 100%; border-radius: 2px; overflow: hidden; transform: scale(0.96); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); }
+  .summary-modal-bg.open .summary-card { transform: scale(1); }
+  .summary-card-top { background: var(--black); padding: 28px 32px 20px; border-bottom: 1px solid var(--border); position: relative; }
+  .summary-card-eyebrow { font-size: 8px; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+  .summary-card-date { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; color: var(--gold-pale); line-height: 1; }
+  .summary-card-date em { font-style: italic; color: var(--gold-light); }
+  .summary-card-body { padding: 28px 32px 32px; }
+  .summary-card-label { font-size: 8px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  .summary-card-text { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; line-height: 1.8; color: var(--text); font-style: italic; }
+  .summary-card-close { position: absolute; top: 22px; right: 22px; background: none; border: 1px solid var(--border); color: var(--muted); width: 30px; height: 30px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; border-radius: 1px; }
+  .summary-card-close:hover { border-color: var(--gold); color: var(--gold); }
+  .summary-card-footer { padding: 0 32px 24px; display: flex; align-items: center; gap: 10px; }
+  .summary-card-tasks { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+
+
+  /* MONTH NAV */
+  .month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; animation: fadeUp 0.7s 0.1s ease both; }
+  .month-arrow { background:none; border:1px solid var(--border); color:var(--muted); width:36px; height:36px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:all 0.2s; border-radius:1px; font-family:'Jost',sans-serif; }
+  .month-arrow:hover { border-color:var(--gold); color:var(--gold); }
+  .month-nav-title { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; color:var(--gold-pale); }
+  .month-nav-title em { font-style:italic; color:var(--gold-light); }
+
+  /* SEARCH */
+  .search-wrap { margin-top: 20px; animation: fadeUp 0.7s 0.35s ease both; }
+  .search-input-row { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); padding:10px 16px; border-radius:1px; transition: border-color 0.2s; }
+  .search-input-row:focus-within { border-color: var(--gold); }
+  .search-input-row input { flex:1; background:none; border:none; outline:none; font-family:'Jost',sans-serif; font-size:13px; font-weight:300; color:var(--text); }
+  .search-input-row input::placeholder { color:var(--muted); }
+  #searchClear { background:none; border:none; color:var(--muted); cursor:pointer; font-size:12px; padding:0; transition:color 0.2s; }
+  #searchClear:hover { color:var(--gold); }
+  .search-results { background:var(--surface); border:1px solid var(--border); border-top:none; max-height:320px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .search-result-item { padding:12px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.15s; }
+  .search-result-item:last-child { border-bottom:none; }
+  .search-result-item:hover { background:rgba(201,168,76,0.06); }
+  .search-result-date { font-size:9px; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:3px; }
+  .search-result-section { font-size:11px; font-weight:500; color:var(--text); margin-bottom:2px; }
+  .search-result-task { font-size:11px; color:var(--muted); }
+  .search-result-task mark { background:rgba(201,168,76,0.25); color:var(--gold-pale); border-radius:2px; padding:0 2px; }
+  .search-empty { padding:24px 16px; text-align:center; font-size:11px; color:var(--muted); letter-spacing:0.15em; text-transform:uppercase; }
+
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .cal-cell { min-height: 60px; padding: 8px 6px; }
+    .day-num { font-size: 16px; }
+    .task-count { display: none; }
+    .log-btn span { display: none; }
+    .log-btn { padding: 10px 12px; }
+  }
+</style>
+<meta name="theme-color" content="#0A0A0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Founder Log">
+<meta name="description" content="Velocity Agentic™ March 2026 Founder Activity Log">
+<link rel="manifest" id="pwa-manifest">
+<script>
+// ─── INLINE MANIFEST ─────────────────────────────────────────────────────────
+const manifest = {
+  name: "Velocity Agentic™ Founder Log",
+  short_name: "Founder Log",
+  description: "March 2026 Activity Log — T.D. Weiters",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0A0A0A",
+  theme_color: "#0A0A0A",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230A0A0A'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='110' fill='%23C9A84C'>V</text></svg>`), sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230A0A0A'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='300' fill='%23C9A84C'>V</text></svg>`), sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+const manifestURL = URL.createObjectURL(blob);
+document.getElementById('pwa-manifest').setAttribute('href', manifestURL);
+
+</script>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splashScreen" style="
+  position:fixed; inset:0; z-index:9999;
+  background:#0A0A0A;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  animation: splashOut 0.6s 1.8s ease forwards;
+">
+  <div style="text-align:center; animation: splashIn 0.8s ease both;">
+    <div style="font-family:'Jost',sans-serif; font-size:10px; letter-spacing:0.5em; color:#C9A84C; text-transform:uppercase; margin-bottom:18px; opacity:0; animation: splashIn 0.6s 0.3s ease forwards;">Velocity Agentic™</div>
+    <div style="font-family:'Cormorant Garamond',serif; font-size:72px; font-weight:300; color:#F5E9C4; line-height:0.9; opacity:0; animation: splashIn 0.7s 0.5s ease forwards;"><em style="font-style:italic; color:#E2C97E;">Founder</em><br>Log</div>
+    <div style="width:40px; height:1px; background:linear-gradient(to right, transparent, #C9A84C, transparent); margin:22px auto; opacity:0; animation: splashIn 0.5s 0.9s ease forwards;"></div>
+    <div style="font-family:'Jost',sans-serif; font-size:9px; letter-spacing:0.3em; color:#6B6355; text-transform:uppercase; opacity:0; animation: splashIn 0.5s 1.1s ease forwards;">March 2026</div>
+  </div>
+</div>
+<style>
+  @keyframes splashIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes splashOut { from { opacity:1; pointer-events:all; } to { opacity:0; pointer-events:none; } }
+</style>
+
+<div class="wrapper">
+  <header>
+    <div class="eyebrow">Velocity Agentic™ · Founder Log</div>
+    <h1><em>Founder</em> Log</h1>
+    <p class="subtitle">Tap a date to view completed work</p>
+    <button class="log-btn" id="logEntryBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Log Entry</span>
+    </button>
+  </header>
+
+  <div class="month-nav">
+    <button class="month-arrow" id="prevMonth">&#8592;</button>
+    <div class="month-nav-title" id="monthNavTitle"><em>March</em> 2026</div>
+    <button class="month-arrow" id="nextMonth">&#8594;</button>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="day-headers">
+      <div class="day-header">Sun</div><div class="day-header">Mon</div><div class="day-header">Tue</div>
+      <div class="day-header">Wed</div><div class="day-header">Thu</div><div class="day-header">Fri</div><div class="day-header">Sat</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot"></div> Tasks logged</div>
+    <div class="legend-item"><div class="legend-ring"></div> Today</div>
+    <div class="legend-item" style="margin-left:auto;color:var(--gold);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;letter-spacing:0.05em;">Velocity Agentic™ · Founder Log ✦</div>
+  </div>
+
+  <div class="speaklab-nudge" id="speaklabNudge" style="display:none;">
+    <span class="speaklab-nudge-text">Your words have power. Want to hear how they land? ✦</span>
+    <a class="speaklab-nudge-link" href="#" target="_blank">Try SpeakLab →</a>
+  </div>
+
+</div>
+
+<!-- TASK DRAWER OVERLAY -->
+<div class="drawer-overlay" id="overlay"></div>
+
+<!-- TASK VIEW DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-eyebrow">March 2026 · Activity Log</div>
+    <div class="drawer-title">March <em id="drawerDay">—</em></div>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <button class="summary-trigger-btn" id="summaryTriggerBtn">
+      <span class="summary-trigger-icon">✦</span>
+      <span>Daily Victory Summary</span>
+      <span class="summary-trigger-arrow">↑</span>
+    </button>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-bg" id="pwModal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-eyebrow">Secure Access</div>
+      <div class="modal-title">Log Entry</div>
+      <button class="modal-x" id="pwClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6;">Enter your founder password to access the log entry panel.</p>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="pwInput" placeholder="••••••••••••" autocomplete="off">
+        <div class="err-msg" id="pwErr">Incorrect password — try again.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="pwSubmit">Unlock</button>
+        <button class="btn btn-ghost" id="pwCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG ENTRY MODAL -->
+<div class="modal-bg" id="entryModal">
+  <div class="modal entry-modal-inner">
+    <div class="modal-top">
+      <div class="modal-eyebrow">Velocity Agentic™ · Founder Log</div>
+      <div class="modal-title" id="entryModalTitle">New Log Entry</div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="mode-tab active" id="tabManual" onclick="switchMode('manual')">Manual Entry</button>
+        <button class="mode-tab" id="tabAI" onclick="switchMode('ai')">✦ AI Parse</button>
+      </div>
+      <button class="modal-x" id="entryClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Day of March</label>
+        <select id="entryDay">
+          <option value="">— Select a date —</option>
+        </select>
+      </div>
+      <!-- AI PARSE PANEL -->
+      <div class="ai-panel" id="aiPanel">
+        <div class="field">
+          <label>Anthropic API Key</label>
+          <div class="api-key-row">
+            <div class="field"><input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off"></div>
+            <button class="btn btn-ghost" id="saveApiKey" style="padding:10px 14px;font-size:9px;margin-bottom:0;flex-shrink:0;">Save Key</button>
+          </div>
+          <div class="hint">Stored locally in this app only. Never shared.</div>
+        </div>
+        <div class="audio-upload-area" onclick="document.getElementById('audioFileInput').click()">
+          <input type="file" id="audioFileInput" accept="audio/*">
+          <div class="audio-upload-label">🎙 <span>Upload a voice note</span> or paste transcript below</div>
+          <div class="audio-file-name" id="audioFileName"></div>
+        </div>
+        <div class="field">
+          <label>Paste Your Transcript or Voice Note</label>
+          <textarea id="transcriptInput" style="min-height:140px;" placeholder="Just paste your raw notes, voice transcript, or stream of consciousness here... I'll handle the rest."></textarea>
+          <div class="hint">Messy is fine. That's the point.</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button class="btn btn-primary" id="parseBtn">✦ Parse with AI</button>
+          <button class="btn btn-ghost" id="cancelEntry2">Cancel</button>
+        </div>
+        <div id="parseResultWrap" style="display:none;">
+          <div class="parse-result">
+            <div class="parse-result-label">Parsed — Review Before Saving</div>
+            <div id="parsePreview"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveParseBtn">Save to Calendar</button>
+            <button class="btn btn-ghost" id="reparseBtn">Re-Parse</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANUAL PANEL -->
+      <div class="manual-panel" id="manualPanel">
+        <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">Work Sections</div>
+        <div class="sections-list" id="sectionsList"></div>
+        <button class="add-section-btn" id="addSectionBtn">+ Add Another Section</button>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveEntry">Save to Calendar</button>
+          <button class="btn btn-ghost" id="cancelEntry">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY SUMMARY CARD MODAL -->
+<div class="summary-modal-bg" id="summaryModal">
+  <div class="summary-card">
+    <div class="summary-card-top">
+      <div class="summary-card-eyebrow">Daily Victory — March 2026</div>
+      <div class="summary-card-date">March <em id="summaryCardDay">—</em></div>
+      <button class="summary-card-close" id="summaryCardClose">✕</button>
+    </div>
+    <div class="summary-card-body">
+      <div class="summary-card-label">What You Accomplished</div>
+      <div class="summary-card-text" id="summaryCardText"></div>
+    </div>
+    <div class="summary-card-footer">
+      <div class="summary-card-tasks" id="summaryCardCount"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+// ─── SEED DATA ────────────────────────────────────────────────────────────────
+const seedData = {
+  8: { label: "Weekend", sections: [
+    { title: "Cousin Visit (from Maryland)", source:"transcript", tasks: ["Went out to dinner to celebrate","Captured a raccoon (actual animal)","Had an extended conversation about rapid app development","Explored turning ideas into working products quickly","Reinforced role as idea generator and systems thinker"] },
+    { title: "DCTS Workshop", source:"transcript", tasks: ["Attended workshop sessions and discussions","Observed participant conversations and questions","Gathered insights from app-building and monetization discussions","Valuable strategies gained by observing discussions","New ideas generated from participant interactions"] },
+    { title: "Affirmations App → Business Model", source:"transcript", tasks: ["Designed automatic affirmation generation feature","Ideated customizable affirmation backgrounds","Planned shareable affirmation cards","Subscription pricing concept: $9–$10 basic / $14/month advanced","Upload personal images, AI-generated backgrounds, layout optimization"] },
+    { title: "Video & Audio Feature Expansion", source:"transcript", tasks: ["Animated backgrounds concept developed","Audio generation using Suno AI integrated","Soundscapes behind affirmations planned","Expanded into multimedia content generator","Outputs: affirmation images, short videos, animated reels, social media content, subliminal videos, background music"] },
+    { title: "Faceless Content Business Model", source:"transcript", tasks: ["Faceless YouTube channels strategy defined","Social media affirmation pages mapped out","Subliminal audio channels concept developed","Monetized inspirational content plan created","Content outputs: images, videos, reels, shorts, stories"] }
+  ]},
+  9: { label: "Monday", sections: [
+    { title: "Morning Routine", source:"transcript", tasks: ["Started the day with meditation","Generated a prayer using the Bible app","Sent the prayer to everyone on contact list","Discovered followers in the prayer community"] },
+    { title: "Prayer Sessions", source:"transcript", tasks: ["Prayed with the Money Team","Prayed with the Money Ministry"] },
+    { title: "Content Planning", source:"transcript", tasks: ["Decided to turn prayer content into a series","Planned to schedule the series"] },
+    { title: "Groceries & Admin Errands", source:"transcript", tasks: ["Purchased groceries","Renewed audition tickets"] },
+    { title: "Built the SpeakLab Application", source:"transcript", tasks: ["Speech practice analysis feature","Feedback on delivery","Presentation improvement suggestions","Personal progress tracking","Repetition-based performance improvement metrics"], note:"Inspired by Microsoft PowerPoint presentation feedback tools" },
+    { title: "App Development Process", source:"transcript", tasks: ["Built initial version using Lovable","Encountered an error on the platform","Exported HTML code","Imported code into Claude","Claude rebuilt the application — fully functional result"] },
+    { title: "Platform Evaluation — Lovable", source:"transcript", tasks: ["Noted free initial usage as an advantage","Pay-per-usage model was a limitation","Unclear error messaging identified","Required external system troubleshooting","Confirmed preference for platforms allowing greater autonomy"] },
+    { title: "Named a Real-Time Application", source:"transcript", tasks: ['Project name: Bashful™','Hidden reference to Flatbush','"T is silent" wordplay'] },
+    { title: "Development Philosophy Reflection", source:"transcript", tasks: ["Build systems where you control the environment","Reduce dependency on outside platforms","Create tools aligned with your workflow"] }
+  ]},
+  18: { label: "Wednesday", sections: [
+    { title: "Tech Setup", source:"transcript", tasks: [
+      "Reconfigured MacBook Pro for printer — resolved mobile and laptop connectivity issue",
+      "Attempted to remove expired Norton security software from PC — unsuccessful, still sluggish"
+    ]},
+    { title: "Client & Community Work", source:"transcript", tasks: [
+      "Sent PDF (Shark Tank runner-up document) to friend in LA — worked, delivered successfully",
+      "Reviewed Vistaprint affiliate TOS with potential client — identified conflicting agreement clauses",
+      "Advised client to confirm which agreement they signed before proceeding with site build",
+      "Decision: client not a fit at $1,500 upfront — moved on with grace",
+      "Heard in spirit: help him get his money — pivot to supporting his pitch deck instead",
+      "Sent paperwork to Hector"
+    ]},
+    { title: "Content & Character Build", source:"transcript", tasks: [
+      "Generated Medium article — revisited and finalized on March 19",
+      "Completed character consistency project with ineffable.ai (School community baseline)"
+    ]},
+    { title: "Community Leadership", source:"transcript", tasks: [
+      "Encouraged Mika Basemore (DCT) — closing her group, transitioning to new platform",
+      "Posted community encouragement — reframed her move as a power move, not abandonment",
+      "Key point raised: if you say lifetime, archive the group — don't close it"
+    ]},
+    { title: "5 Million Dollar Challenge — Prayer Assignment", source:"transcript", tasks: [
+      "Prophet assignment: map out how you would multiply $5M if given today — not spend it, grow it",
+      "Completed the exercise — Claude built a gorgeous UI to display the allocation",
+      "Result: every dollar allocated, $500K marked as reserve at 10.5M total",
+      "Identified: that $500K is tithe, not philanthropy — separate categories",
+      "5% surplus remaining: $23,000",
+      "Revelation: if $5M is tax-free, it is effectively $10M in value — live off the surplus not the remainder"
+    ]},
+    { title: "Printed Hard Copies", source:"transcript", tasks: [
+      "Printed: Velocity Agentic™ Founder Portfolio Report",
+      "Printed: 5 Million Dollar Asset Allocation plan"
+    ]}
+  ]},
+  19: { label: "Thursday", sections: [
+    { title: "Medium Article — Ready to Publish", source:"transcript", tasks: [
+      "Article title: Why Personal Brands Is the Founder's Competitive Moat in 2026",
+      "Built using viral structure from Medium and Forbes — ECMGs brand voice + Catherine Poet luxury copy framework",
+      "Post to Medium today — repost to LinkedIn later this week",
+      "Break down article in Agent Opus → distribute as teasers to Instagram, LinkedIn, Facebook"
+    ]},
+    { title: "Character Consistency Project", source:"transcript", tasks: [
+      "Continue ineffable.ai character consistency build from School community",
+      "Goal: unclockable AI characters — disclosed as AI but indistinguishable in quality"
+    ]},
+    { title: "Prayer Wall", source:"transcript", tasks: [
+      "Launch 3 new prayers onto the Prayer Wall",
+      "Notify community of updates"
+    ]},
+    { title: "Velocity Agentic™ — Executive Summary Read & Confirmed", source:"transcript", tasks: [
+      "Read aloud and confirmed executive summary from Founder Portfolio Report",
+      "Ecosystem valuation: $80M+ confirmed as opening position",
+      "Platforms confirmed: SpeakLab, Avatar Authority, Affirmation Generator, Viral Content System, Command Center, All On Set™, Bashful, Glampaign",
+      "Next step: upload Kim McCarter workbook to Claude — reverse engineer $80M goal in 12 months"
+    ]},
+    { title: "SXSW 2027 — Keynote Speech", source:"transcript", tasks: [
+      "Drafted 10-minute SXSW 2027 keynote speech — created off the fly",
+      "Visual concept: gorgeous background visuals running behind speaker, no click-through required",
+      "Visualized: standing ovation, packed room of founders and organizations",
+      "Core message: I built all of this — and people said it couldn't be done. You're probably already using it.",
+      "Application window: May–June 2026 — submit to be a presenter",
+      "Status: working on it now"
+    ]},
+    { title: "Outreach — Pitch Deck Support", source:"transcript", tasks: [
+      "Plan to call connection in a few hours re: helping him get his money",
+      "He knows people with money — coached him to complete the sentence: 'for me'",
+      "Belief: he hasn't asked for help because his pitch deck isn't ready — step in there"
+    ]}
+  ]},
+  17: { label: "Tuesday", sections: [
+    { title: "Amara™ — Image Upload & Distribution", source:"transcript", tasks: [
+      "Upload updated Amara Leor images — luxury, ultra-realistic, stunning output confirmed",
+      "Upload captions and images to Facebook — prime audience alongside LinkedIn campaign",
+      "Goal: brand deal pipeline — LinkedIn + Facebook + Medium working in tandem"
+    ]},
+    { title: "Medium — Forbes-Style Article", source:"transcript", tasks: [
+      "Generate a Forbes contributor-style article on Medium.com",
+      "Positioned to support brand deal outreach"
+    ]},
+    { title: "Viral Content — Reverse Engineering", source:"transcript", tasks: [
+      "Source: community member's video that hit 1M views",
+      "Extract the 4 key shots from that video",
+      "Recreate each shot independently",
+      "Reassemble into original Velocity Agentic™ viral content",
+      "Goal: prove that content velocity CAN be controlled — disprove the myth"
+    ]},
+    { title: "Velocity Agentic™ — Mission Statement Development", source:"transcript", tasks: [
+      "Develop a core mission statement and brand philosophy",
+      "Combines: AI automation + branding + marketing + sales + development",
+      "Anchor concept: preserved velocity — scientists use this term, meaning velocity CAN be controlled",
+      "Philosophy direction: we don't chase virality, we architect it"
+    ]},
+    { title: "Hard Copy Reports", source:"transcript", tasks: [
+      "Generate printed reports for offline review",
+      "Minimal screen time today — working from hard copies"
+    ]},
+    { title: "SpeakLab — Premium Feature Concept", source:"transcript", tasks: [
+      "New premium tier idea: video upload analysis (Loom, Zoom, personal recordings)",
+      "AI analyzes: filler word frequency, subject clarity, speaking pace, audience retention risk",
+      "Flags exact timestamp where audience attention drops",
+      "Video storage: 72-hour window only — keeps system clean",
+      "Pricing consideration: $49–$50/month minimum — likely worth more",
+      "Needs validation: is this feature worth the premium tier price point?"
+    ]},
+    { title: "Daily Review — App Read-Back Feature", source:"transcript", tasks: [
+      "Identified a core app feature: after logging, the app reads back what was accomplished",
+      "Helps improve communication — raw words go in, cohesive summary comes out",
+      "Doubles as a review tool for weekly recaps and investor/stakeholder conversations"
+    ]}
+  ]},
+  16: { label: "Monday", sections: [
+    { title: "Banking & Payment Setup", source:"transcript", tasks: [
+      "Benefits card account closed — no longer on benefits",
+      "Contacted KeyBank CSR — old email on file causing access issues",
+      "Plan: research Zelle-participating banks and open a new account for Zelle payments",
+      "Blessed the CSR and declared $1,000 into any account today — he laughed, so did we"
+    ]},
+    { title: "Client Outreach — Pastor Michelle", source:"transcript", tasks: [
+      "Spoke with Pastor Michelle — she wants a website built",
+      "Agreed on a free will offering to get it started",
+      "Also discussed the sermon: Who Do You Think You Are"
+    ]},
+    { title: "Personal & Lifestyle", source:"transcript", tasks: [
+      "Browsed Mikasa — ready to start investing in whiteware and bridal-quality items for self",
+      "Ordered Amazon cable (~$8) — existing card covered it, free shipping",
+      "Had brunch and hydrated",
+      "wsochair.com confirmed back up — lifelong membership active"
+    ]},
+    { title: "Content Consumed", source:"transcript", tasks: [
+      "Watched: R. Kelly overdose report in prison",
+      "Watched: America's Next Top Model cast member — alleged Tyra Banks misrepresentation",
+      "Listened: Divine Mandate to Dismantle Poverty and Restore Shalom (NotebookLM, ~16 min) — outstanding",
+      "Key takeaway: poverty is a disease, not a destiny",
+      "Key takeaway: you can have less money and more sticktoitiveness, integrity, and character than those with everything"
+    ]},
+    { title: "AI Master Class — Bonus Day 3", source:"transcript", tasks: [
+      "OutSkill added a bonus Day 3 (3 hours, 11AM–1PM) — did not attend live",
+      "Replay will be sent — hosts understood participants may be working",
+      "Discovered: creator (Alana or similar) showing how Claude can schedule and post content directly"
+    ]},
+    { title: "Claude Outage — Noted", source:"transcript", tasks: [
+      "Claude was down for several hours in the 11AM hour",
+      "Day continued productively across other platforms and tasks",
+      "Back online by early afternoon"
+    ]},
+    { title: "Content Creation — Rihanna Script", source:"transcript", tasks: [
+      "Wrote a business tip script using Rihanna as the arch nemesis reference",
+      "Core message: if you can't change the people around you, change the people who are around you",
+      "Tied theme to competitive positioning — Tiana Taylor as contrast"
+    ]},
+    { title: "New Platform Created — Nas (Higgsfield Equivalent)", source:"transcript", tasks: [
+      "Created a Higgsfield-style platform internally — working name: Nas",
+      "Falls under the Gods of Unclockable AI brand",
+      "Concept: create AI brands that are indistinguishable from human — but disclosed as AI",
+      "Tagline direction: all made you look"
+    ]}
+  ]},
+  15: { label: "Sunday", sections: [
+    { title: "AI Generative Master Class — OutSkill", source:"transcript", tasks: ["Attended 8 hours of a 16-hour AI Generative Master Class hosted by OutSkill","OutSkill gave away $3,000+ worth of AI platforms paid for the full year","Founder taught the majority of the day — showed tools most people can't dream up","Confirmed: 14-day program showing exactly how to run your business with AI"] },
+    { title: "LinkedIn Viral Content Sys — Built x Claude", source:"transcript", tasks: ["Created a GPT/Prompt in Claude for a 7-day viral LinkedIn post schedule","Claude researched all socials and articles (LinkedIn + Medium) to identify brand voice and style","Coupled brand identity with OutSkill creator framework — formulas generated","Built 4-week content theme calendar (one theme per week)","Week 1 posting concluded — accidentally posted Sunday instead of Monday (one day early, one skip)","First batch includes engagement questions instead of CTAs — designed to build audience response","Week 2 plan: CTAs pointing to specific products with price points attached","Rule confirmed: never accept AI's first content generation — go back, it self-corrects"] },
+    { title: "Content Prompt — Image/Video Creative Dir", source:"transcript", tasks: ["Each post prompt includes image creative direction and scroll-stopping visuals","Moving images created via Microsoft Copilot (Grok) — results were stunning","Canva animator used but underperformed — noted for future adjustment","Goal: create content so scroll-stopping that small/mid-sized businesses pay $10K/campaign"] },
+    { title: "HubSpot / OnlyPult Hybrid — CMD Ctr Built", source:"transcript", tasks: ["Built a HubSpot/OnlyPult hybrid dashboard called the Command Center","Enables scheduled auto-posting to LinkedIn, X/Twitter, Instagram, Facebook, and Threads","Front-end shell, full interface, logic, and workflow built and functional","Inspired by multi-million dollar company that built their own HubSpot instead of paying $10K–$20K/year","Valuation: front-end alone = $18K–$35K; full stack + API = $85K–$150K; SaaS version = $500K–$2M","Client pricing insight: competitors charge $43K/year for HubSpot — our model: $8K–$9.6K/year","Service pricing revised: charge $5K–$10K for content creation + scheduling + distribution","Pitch line: most agencies rent tools that hemorrhage their budget — we built our own"] },
+    { title: "Content Distribution Strategy — Platform Inversion", source:"transcript", tasks: ["LinkedIn posts will run in reverse order on Facebook (Day 1 LinkedIn = Day 7 Facebook)","Same weekly theme across platforms — different post order so audiences see variety","Audiences not following on both platforms get a different but cohesive content experience"] },
+    { title: "Viral Video Scraping Tools — Discovered at Master Class", source:"transcript", tasks: ["Learned about apps that scrape Instagram, TikTok, and other platforms for viral videos","Plan: batch viral videos (1M+ views) and upload to Claude for content analysis","Claude will help recreate viral-style content without copying IP","Goal: build this into the Command Center — projected 8-figure business potential","Next app to build: feed video types into the system while watching TV"] },
+    { title: "photo.ai — Apparel Imaging Tool", source:"transcript", tasks: ["Discovered photo.ai (phot.ai) — generates brand images from e-commerce garments","Plan: pull clothing from e-comm sites, plug into photo.ai, dress Amara™","Create full campaign imagery worth millions for $10K–$20K to mid-sized businesses","Positions ECMG as a premium creative production studio"] },
+    { title: "Discipleship Class — Jonah Study", source:"transcript", tasks: ["Attended discipleship class during master class break","Lesson: the book of Jonah — introspection and not going before God as if He doesn't know","Key takeaway: as prophets/mouthpieces we are not God — only He knows His mind","Personal reflection: before worrying, rest — nap or vacation, some things are out of your control"] },
+    { title: "Personal & Life", source:"transcript", tasks: ["Made sugar cookies","Shared master class insights with cousin Charles","A Bloomberg-like stock platform was built during the training — I did not build this, I did not see this, I was not there","★★★ DISCLAIMER: I am bonded by the bank. I don't know nothing. I didn't see nothing. Don't ask me nothing. I ain't got nothing to do with that. — T.D.W. ★★★"] }
+  ]},
+  13: { label: "Friday", sections: [
+    { title: "Video Growth Strategy — Tetris Effect", source:"transcript", tasks: ["Learned the Tetris Effect strategy for viral content creation","Combine hook from one high-performing video","Add headline from a second successful video","Layer in core idea from a third video","Create new content built from proven high-performing formats","Goal: generate thousands of followers and views from each piece"] }
+  ]},
+  14: { label: "Saturday", sections: [
+    { title: "App Development", source:"transcript", tasks: ["Built a new app today","Reviewed the app interface — confirmed visually excellent","Internal productivity counter: 37 tasks completed in one day"] },
+    { title: "Knowledge Capture & Slide Creation", source:"transcript", tasks: ["Exported 3-day conversation from the DeepSeek app","Transcribed conversation into approximately 80 pages of text","Imported text into a Notebook LLM agent","Generated presentation slides from the transcript"] },
+    { title: "Slide Distribution", source:"transcript", tasks: ["Sent slides to mother","Sent slides to leaders of the discipleship class","Sent slides to Webin Holly","Plan to send slides to Reverend Michelle","Plan to send slides to additional pastors"] },
+    { title: "Slide Topic — Poverty & Wealth Creation", source:"transcript", tasks: ["The problem of poverty and where it comes from","Why many pastors avoid discussing wealth creation","Reference to advice given to Jamal Harrison Bryant about churches and money"] },
+    { title: "Conversations & Personal Activities", source:"transcript", tasks: ["Spoke with cousin Charles","Prayed with mother","Washed hair"] },
+    { title: "Event Planning — New Edition Tickets", source:"transcript", tasks: ["Looked for tickets to see New Edition","Confirmed tickets are still available","Reviewed venue rules about bags and backpacks","Discovered locker rentals near the venue","Venue lockers allow attendees to store large bags and retrieve after the show"] },
+    { title: "Passport Research", source:"transcript", tasks: ["Investigated passport expedited processing services","Identified a rush passport company near Archer Avenue and Sutphin Boulevard","Service can complete passport processing in days instead of weeks","Noted the service is not a government agency","Decision: prefer using the official passport office in Midtown Manhattan","Passport office near Penn Station — processing time roughly 2–3 weeks","Government processing is safer and reduces the risk of passport errors"] },
+    { title: "Application Updates", source:"transcript", tasks: ["Updated one of your existing apps"] },
+    { title: "Super Brand Your Business", source:"transcript", tasks: ["Updated the Super Brand Your Business offer"] },
+    { title: "Velocity Agentic System — One-Page Overview", source:"transcript", tasks: ["Created a one-page overview for the Velocity Agentic system","Framework for housing multiple business systems","Components: AVA (Avatar Authority), unified business ecosystem, single package structure containing multiple services"] },
+    { title: "AI Platform Usage Insight", source:"transcript", tasks: ["Claude allowing 2× usage capacity on weekends","Increased usage outside peak weekday hours","Program runs through March 27","Considering upgrading from the free plan"] },
+    { title: "Studioe.ai — New Application Built", source:"transcript", tasks: ["Created a new application called Studioe.ai","Purpose: automate placing garments onto digital models","Upload clothing from brands (e.g. Bottega Veneta) and automatically render on models","Avoids complex manual design steps — faster workflow, reduced production complexity","Intended primarily for internal company use","Possible future option to rent the software to other businesses","Considering renaming: possible working titles — Studio XYZ, Studio Closet"] },
+    { title: "Workflow Evaluation", source:"transcript", tasks: ["Compared Studioe.ai with tools inside the Velocity Agentic ecosystem","Determined the new workflow may be simpler and faster"] },
+    { title: "Task Tracking System", source:"transcript", tasks: ["Plan to compare transcription notes with Google task list","Purpose: measure which tasks were completed versus planned"] }
+  ]},
+  10: { label: "Tuesday", sections: [
+    { title: "Early Start", source:"transcript", tasks: ["Began work around 5:00 AM"] },
+    { title: "Listening & Learning", source:"transcript", tasks: ["Studied Uebert Angel — Money Miracles","Wealth can come through unexpected channels","Large amounts of money exist beyond traditional systems"], note:"Referenced Triple Frontier as a real-world financial lesson" },
+    { title: "Voice Training Practice", source:"transcript", tasks: ["Completed voice practice runs","Improved delivery flow","Reduced stop-start speaking patterns"] },
+    { title: "Rebuilt the DCT Offer", source:"transcript", tasks: ["Product value: $1,200 — discount price: $1,000","$27 digital sponsorship placement","Exposure to a large email list secured"] },
+    { title: "Sales Target Strategy", source:"transcript", tasks: ["Initial goal: 10 sales = $10,000","Revised goal: 13 sales = $13,000","$3,000 baseline daily revenue target established"] },
+    { title: "Payment Strategy Review", source:"transcript", tasks: ["Evaluated PayPal and Venmo","Donation-based payments may avoid transaction fees"] },
+    { title: "Website Improvements — ECMgs.com", source:"transcript", tasks: ["Fixed page glitch","Added AI-generated images"] },
+    { title: "Domain & Hosting Setup", source:"transcript", tasks: ["Recovered the .com domain","Established independent hosting"] },
+    { title: "Sacred Prayer Wall Feature", source:"transcript", tasks: ["Built the Sacred Prayer Wall community feature"] },
+    { title: "System Components Built", source:"transcript", tasks: ["Avatar Bar configured","AI Avatar Authority system built","$3,500 one-time package — eliminates multiple subscriptions"] },
+    { title: "Content Monetization Pipeline", source:"transcript", tasks: ["Generate AI artwork via Midjourney","Resize visuals in Canva","Add Suno music","Upload videos to YouTube","Prepared for monetization"] },
+    { title: "SpeakLab Launch Plan", source:"transcript", tasks: ["Planned landing page","Planned YouTube introduction video","Prepared beta testing invitation","User flow: email signup → immediate app access"] },
+    { title: "Second App Built — Affirmation/Subliminal Tool", source:"transcript", tasks: ["Generate wealth declarations","Create subliminal audio/video content","Upload images, use AI visuals, add music, export to social platforms"] },
+    { title: "Content Published", source:"transcript", tasks: ["Content featuring Amara™ and the Fab Five","200 views in under 30 minutes"] }
+  ]}
+};
+
+const PASS = "Velocity2026";
+const STORE_KEY = "march2026-log-v2";
+let taskData = {};
+let sectionCount = 0;
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+async function loadStored() {
+  try { const r = await window.storage.get(STORE_KEY); return r ? JSON.parse(r.value) : {}; }
+  catch(e) { return {}; }
+}
+async function saveStored(d) {
+  try { await window.storage.set(STORE_KEY, JSON.stringify(d)); } catch(e) {}
+}
+
+function mergeData(stored) {
+  const out = {};
+  for (const d in seedData) {
+    out[d] = { label: seedData[d].label, sections: seedData[d].sections.map(s => ({...s, tasks:[...s.tasks]})) };
+  }
+  for (const d in stored) {
+    if (!out[d]) out[d] = { label: '', sections: [] };
+    (stored[d].sections || []).forEach(s => out[d].sections.push({...s, source:'manual'}));
+  }
+  return out;
+}
+
+// ─── MONTH STATE ─────────────────────────────────────────────────────────────
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let currentMonth = 2; // March = index 2
+let currentYear = 2026;
+
+function daysInMonth(m, y) {
+  return new Date(y, m + 1, 0).getDate();
+}
+function firstDayOfMonth(m, y) {
+  return new Date(y, m, 1).getDay();
+}
+
+const prevBtn = document.getElementById('prevMonth');
+const nextBtn = document.getElementById('nextMonth');
+if (prevBtn) prevBtn.addEventListener('click', () => {
+  currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  refreshCalendar();
+});
+if (nextBtn) nextBtn.addEventListener('click', () => {
+  currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  refreshCalendar();
+});
+
+async function refreshCalendar() {
+  const stored = await loadStored();
+  const merged = mergeData(stored);
+  buildCalendar(merged);
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function buildCalendar(data) {
+  taskData = data;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const today = new Date();
+
+  // Update month nav title
+  const navTitle = document.getElementById('monthNavTitle');
+  if (navTitle) navTitle.innerHTML = `<em>${MONTHS[currentMonth]}</em> ${currentYear}`;
+
+  const totalDays = daysInMonth(currentMonth, currentYear);
+  const startDay = firstDayOfMonth(currentMonth, currentYear);
+
+  // Empty lead cells
+  for (let i = 0; i < startDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-cell empty';
+    grid.appendChild(empty);
+  }
+
+  // March seed data only applies to March 2026
+  const isDataMonth = (currentMonth === 2 && currentYear === 2026);
+
+  for (let d = 1; d <= totalDays; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+    cell.dataset.day = d;
+    if (today.getFullYear()===currentYear && today.getMonth()===currentMonth && today.getDate()===d) cell.classList.add('today');
+    if (isDataMonth && data[d]) {
+      cell.classList.add('has-data');
+      const count = data[d].sections.reduce((a,s)=>a+s.tasks.length,0);
+      const numEl = document.createElement('div');
+      numEl.className = 'day-num'; numEl.textContent = d;
+      cell.appendChild(numEl);
+      const pill = document.createElement('div'); pill.className = 'task-pill';
+      for (let i=0; i<Math.min(count,8); i++) { const dot=document.createElement('div'); dot.className='dot'; pill.appendChild(dot); }
+      cell.appendChild(pill);
+      const ct = document.createElement('div'); ct.className='task-count'; ct.textContent=count+' tasks';
+      cell.appendChild(ct);
+      cell.addEventListener('click', () => openDrawer(d));
+
+
+    } else {
+      const numEl = document.createElement('div'); numEl.className='day-num'; numEl.textContent=d;
+      cell.appendChild(numEl);
+    }
+    grid.appendChild(cell);
+  }
+
+  // ─── WEEKLY SUMMARY CELL (March 2026 only)
+  if (!(currentMonth === 2 && currentYear === 2026)) return;
+  // ─── WEEKLY SUMMARY CELL ──────────────────────────────────────────────────
+  const summary = document.createElement('div');
+  summary.className = 'cal-cell summary-cell';
+  summary.style.gridColumn = 'span 4';
+  summary.innerHTML = `
+    <div class="summary-label">Week Ending 3 · 14 · 26</div>
+    <ul class="summary-list">
+      <li>Launched 3 apps: SpeakLab, Affirmation Generator, and Studioe.ai</li>
+      <li>Formalized Velocity Agentic™ ecosystem + AVA $3,500 offer</li>
+      <li>Transcribed 80 pages of research into slides for church leadership</li>
+      <li>Rebuilt ECMgs.com, launched Sacred Prayer Wall, restructured $13K DCT offer</li>
+      <li>37 tasks completed on March 14 alone</li>
+    </ul>
+  `;
+  grid.appendChild(summary);
+
+  // refresh day select options
+  const sel = document.getElementById('entryDay');
+  if (sel) {
+    for (const opt of sel.options) {
+      const v = parseInt(opt.value);
+      if (v) opt.textContent = 'March ' + v + (data[v] ? ' · has entries' : '');
+    }
+  }
+}
+
+// ─── DRAWER ───────────────────────────────────────────────────────────────────
+const drawer = document.getElementById('drawer');
+const overlay = document.getElementById('overlay');
+
+function openDrawer(day) {
+  const data = taskData[day]; if (!data) return;
+  document.getElementById('drawerDay').textContent = day;
+  const body = document.getElementById('drawerBody'); body.innerHTML='';
+  // ─── DAILY READ-BACK REMINDER ───────────────────────────────────────────────
+  const reminder = document.createElement('div');
+  reminder.style.cssText = 'background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.25);border-radius:1px;padding:12px 16px;margin-bottom:24px;display:flex;align-items:flex-start;gap:12px;';
+  reminder.innerHTML = `
+    <div style="color:#C9A84C;font-size:16px;flex-shrink:0;margin-top:1px;">✦</div>
+    <div>
+      <div style="font-size:8px;letter-spacing:0.35em;text-transform:uppercase;color:#C9A84C;margin-bottom:5px;">Daily Read-Back</div>
+      <div style="font-size:12px;color:rgba(232,224,208,0.75);line-height:1.6;font-style:italic;">Read today's log out loud. Every entry. Every section. Own your words — your confidence compounds daily.</div>
+    </div>
+  `;
+  body.appendChild(reminder);
+
+  data.sections.forEach((section, idx) => {
+    const block = document.createElement('div'); block.className='section-block'; block.style.animationDelay=(idx*0.05)+'s';
+    const label = document.createElement('div'); label.className='section-label';
+    const badge = section.source==='manual' ? '<span class="source-badge manual">manual</span>' : section.source==='ai-parsed' ? '<span class="source-badge ai-parsed">ai parsed</span>' : '';
+    label.innerHTML = `<span class="num">${idx+1}</span>${section.title}${badge}`;
+    block.appendChild(label);
+    section.tasks.forEach(t => { const item=document.createElement('div'); item.className='task-item'; item.textContent=t; block.appendChild(item); });
+    if (section.note) { const n=document.createElement('div'); n.className='note'; n.textContent='↳ '+section.note; block.appendChild(n); }
+    body.appendChild(block);
+  });
+  document.querySelectorAll('.cal-cell.active').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`.cal-cell[data-day="${day}"]`).classList.add('active');
+  drawer.classList.add('open'); overlay.classList.add('open');
+
+  // Wire summary button for this day
+  const triggerBtn = document.getElementById('summaryTriggerBtn');
+  const count2 = data.sections.reduce((a,s)=>a+s.tasks.length,0);
+  triggerBtn.onclick = () => openSummaryCard(day, count2);
+}
+function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.querySelectorAll('.cal-cell.active').forEach(c=>c.classList.remove('active')); }
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+
+// ─── PASSWORD MODAL ───────────────────────────────────────────────────────────
+const pwModal = document.getElementById('pwModal');
+const pwInput = document.getElementById('pwInput');
+const pwErr = document.getElementById('pwErr');
+
+document.getElementById('logEntryBtn').addEventListener('click', () => {
+  pwInput.value=''; pwErr.classList.remove('show');
+  pwModal.classList.add('open');
+  setTimeout(() => pwInput.focus(), 300);
+});
+function closePw() { pwModal.classList.remove('open'); }
+document.getElementById('pwClose').addEventListener('click', closePw);
+document.getElementById('pwCancel').addEventListener('click', closePw);
+document.getElementById('pwSubmit').addEventListener('click', () => {
+  if (pwInput.value === PASS) { closePw(); openEntryModal(); }
+  else { pwErr.classList.add('show'); pwInput.value=''; pwInput.focus(); }
+});
+pwInput.addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('pwSubmit').click(); });
+
+// ─── ENTRY MODAL ──────────────────────────────────────────────────────────────
+const entryModal = document.getElementById('entryModal');
+const sectionsList = document.getElementById('sectionsList');
+const entryDaySelect = document.getElementById('entryDay');
+
+// Populate day select on init
+for (let d=1; d<=31; d++) {
+  const opt = document.createElement('option'); opt.value=d; opt.textContent='March '+d;
+  entryDaySelect.appendChild(opt);
+}
+
+function openEntryModal() {
+  sectionsList.innerHTML=''; sectionCount=0;
+  const t=new Date();
+  entryDaySelect.value = (t.getFullYear()===2026 && t.getMonth()===2) ? t.getDate() : '';
+  addSection();
+  entryModal.classList.add('open');
+}
+function closeEntry() { entryModal.classList.remove('open'); }
+document.getElementById('entryClose').addEventListener('click', closeEntry);
+document.getElementById('cancelEntry').addEventListener('click', closeEntry);
+
+function addSection() {
+  sectionCount++;
+  const n = sectionCount;
+  const entry = document.createElement('div');
+  entry.className='section-entry'; entry.dataset.sectionId=n;
+  entry.innerHTML=`
+    <div class="section-entry-label">
+      Section ${n}
+      <button class="remove-section">✕ Remove</button>
+    </div>
+    <div class="field">
+      <label>Section Title</label>
+      <input type="text" class="sec-title" placeholder="e.g. Morning Routine, App Build, Strategy Session…">
+    </div>
+    <div class="field">
+      <label>Tasks Completed</label>
+      <textarea class="sec-tasks" placeholder="One task per line:&#10;Launched landing page&#10;Recorded content for Amara&#10;Closed $1K sale"></textarea>
+      <div class="hint">Each line becomes one completed task item.</div>
+    </div>
+  `;
+  entry.querySelector('.remove-section').addEventListener('click', () => {
+    if (sectionsList.children.length > 1) entry.remove();
+  });
+  sectionsList.appendChild(entry);
+  entry.querySelector('.sec-title').focus();
+}
+document.getElementById('addSectionBtn').addEventListener('click', addSection);
+
+document.getElementById('saveEntry').addEventListener('click', async () => {
+  const day = parseInt(entryDaySelect.value);
+  if (!day) { showToast('⚠ Please select a date first'); return; }
+
+  const newSections = [];
+  sectionsList.querySelectorAll('.section-entry').forEach(entry => {
+    const title = entry.querySelector('.sec-title').value.trim();
+    const raw = entry.querySelector('.sec-tasks').value.trim();
+    const tasks = raw.split('\n').map(t=>t.trim()).filter(Boolean);
+    if (tasks.length) newSections.push({ title: title || 'Untitled Section', tasks, source:'manual' });
+  });
+
+  if (!newSections.length) { showToast('⚠ Add at least one task'); return; }
+
+  const stored = await loadStored();
+  if (!stored[day]) stored[day] = { sections: [] };
+  newSections.forEach(s => stored[day].sections.push(s));
+  await saveStored(stored);
+
+  buildCalendar(mergeData(stored));
+  closeEntry();
+  showToast('✓ Logged to March ' + day);
+});
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => { if(e.key==='Escape') { closeDrawer(); closePw(); closeEntry(); } });
+
+// ─── MODE SWITCHING ───────────────────────────────────────────────────────────
+function switchMode(mode) {
+  const aiPanel = document.getElementById('aiPanel');
+  const manualPanel = document.getElementById('manualPanel');
+  const tabAI = document.getElementById('tabAI');
+  const tabManual = document.getElementById('tabManual');
+  if (mode === 'ai') {
+    aiPanel.classList.add('visible');
+    manualPanel.classList.add('hidden');
+    tabAI.classList.add('active');
+    tabManual.classList.remove('active');
+    loadApiKey();
+  } else {
+    aiPanel.classList.remove('visible');
+    manualPanel.classList.remove('hidden');
+    tabManual.classList.add('active');
+    tabAI.classList.remove('active');
+  }
+}
+
+// ─── API KEY STORAGE ──────────────────────────────────────────────────────────
+const API_KEY_STORE = 'va-api-key';
+
+async function loadApiKey() {
+  try {
+    const r = await window.storage.get(API_KEY_STORE);
+    if (r && r.value) {
+      document.getElementById('apiKeyInput').value = r.value;
+    }
+  } catch(e) {}
+}
+
+document.getElementById('saveApiKey').addEventListener('click', async () => {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) return;
+  await window.storage.set(API_KEY_STORE, key);
+  showToast('✓ API key saved');
+});
+
+// ─── AI PARSE ─────────────────────────────────────────────────────────────────
+let parsedSections = [];
+let parsedDay = null;
+
+document.getElementById('parseBtn').addEventListener('click', async () => {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const transcript = document.getElementById('transcriptInput').value.trim();
+  const day = parseInt(document.getElementById('entryDay').value);
+
+  if (!apiKey) { showToast('⚠ Enter your API key first'); return; }
+  if (!transcript) { showToast('⚠ Paste a transcript first'); return; }
+  if (!day) { showToast('⚠ Select a date first'); return; }
+
+  const btn = document.getElementById('parseBtn');
+  btn.innerHTML = '<span class="spinner"></span> Parsing...';
+  btn.disabled = true;
+  document.getElementById('parseResultWrap').style.display = 'none';
+
+  const systemPrompt = `You are a task extraction engine for a founder's daily log. Your job is to take raw, messy voice transcripts and extract completed tasks organized into logical sections. 
+
+RULES:
+- Extract only COMPLETED or clearly accomplished tasks/activities
+- Group related tasks into named sections (e.g. "App Development", "Content Creation", "Calls & Meetings", "Personal", "Research", "Business Strategy")
+- Each section has a title and an array of concise task strings
+- Keep tasks brief (1 line max), factual, and in past tense
+- Ignore filler words, repeated sentences, and unrelated commentary
+- If a task is clearly planned (future) vs completed, label the section "Planned — [Topic]"
+- Return ONLY valid JSON, no markdown, no explanation
+
+OUTPUT FORMAT:
+{
+  "sections": [
+    { "title": "Section Name", "tasks": ["Task 1", "Task 2"] }
+  ]
+}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: 'Extract tasks from this transcript for March ' + day + ', 2026:\n\n' + transcript }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const raw = data.content[0].text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+    parsedSections = parsed.sections;
+    parsedDay = day;
+
+    // Render preview
+    const preview = document.getElementById('parsePreview');
+    preview.innerHTML = '';
+    parsedSections.forEach(s => {
+      const block = document.createElement('div');
+      block.className = 'parse-section-preview';
+      block.innerHTML = `<div class="parse-section-title">\${s.title}</div><div class="parse-section-tasks">\${s.tasks.map(t => '→ ' + t).join('<br>')}</div>`;
+      preview.appendChild(block);
+    });
+
+    document.getElementById('parseResultWrap').style.display = 'block';
+    btn.innerHTML = '✦ Parse with AI';
+    btn.disabled = false;
+
+  } catch(err) {
+    btn.innerHTML = '✦ Parse with AI';
+    btn.disabled = false;
+    showToast('⚠ Parse error — check API key');
+    console.error(err);
+  }
+});
+
+document.getElementById('reparseBtn').addEventListener('click', () => {
+  document.getElementById('parseResultWrap').style.display = 'none';
+  document.getElementById('transcriptInput').focus();
+});
+
+document.getElementById('saveParseBtn').addEventListener('click', async () => {
+  if (!parsedSections.length || !parsedDay) return;
+  const stored = await loadStored();
+  if (!stored[parsedDay]) stored[parsedDay] = { sections: [] };
+  parsedSections.forEach(s => stored[parsedDay].sections.push({ ...s, source: 'ai-parsed' }));
+  await saveStored(stored);
+  buildCalendar(mergeData(stored));
+  closeEntry();
+  showToast('✓ AI log saved to March ' + parsedDay);
+  parsedSections = [];
+  parsedDay = null;
+});
+
+document.getElementById('cancelEntry2').addEventListener('click', closeEntry);
+
+
+// ─── DAILY SUMMARY DATA ───────────────────────────────────────────────────────
+const daySummaries = {
+  8: "Weekend of March 8–9 was pure momentum. You met with family, captured a raccoon, attended the DCTS Workshop, and turned a simple affirmation app idea into a full multimedia content business model with subscription pricing, AI-generated backgrounds, and a faceless content strategy. You covered more ground in a weekend than most cover in a month.",
+  9: "March 9 you built SpeakLab from the ground up — from a broken Lovable prototype to a fully functional speech coaching app. You started the day in meditation and prayer, broadcast to your entire contact list, and ended it by naming Bashful and writing the development philosophy you'll be known for: build systems where you control the environment.",
+  10: "March 10 started at 5AM and didn't stop. You rebuilt the DCT offer, revised your sales target to $13,000, launched the Sacred Prayer Wall, configured the Avatar Bar and AI Avatar Authority at $3,500, built an affirmation and subliminal content app, ran a full content monetization pipeline, and published Amara™ content that hit 200 views in under 30 minutes. 37 tasks. One day.",
+  13: "March 13 — Friday the 13th. You studied the Tetris Effect: combining a hook, headline, and core idea from three different viral videos to create one unstoppable piece of content. The strategy that builds thousands of followers from a single post.",
+  14: "March 14 you proved preserved velocity is real. 37 tasks in a single day — 3 apps built, the Velocity Agentic™ one-pager created, 80 pages of DeepSeek research transcribed into slides for church leadership, ECMgs.com rebuilt, photo.ai discovered, and discipleship class attended in between. One founder. One day.",
+  15: "March 15 — Sunday. You sat through 8 hours of a 16-hour AI master class, built a HubSpot/OnlyPult Command Center hybrid worth $500K–$2M, created a 4-week viral LinkedIn content system, made sugar cookies, attended discipleship on the book of Jonah, and closed the day having proven that one founder with the right tools is worth a full agency.",
+  16: "March 16 you handled banking, locked in Pastor Michelle as a client on a free will offering, browsed Mikasa for yourself because you should, discovered the Nas platform concept, and absorbed a 16-minute NotebookLM sermon that confirmed everything: poverty is a disease, not a destiny.",
+  17: "March 17 you called the shots before the day started. Amara™ images queued, Forbes-style Medium article ready, viral content reverse engineering locked, and a new SpeakLab premium tier concept that validates at $49–$97/month. You also accidentally wrote a mission statement that belongs on a billboard.",
+  18: "March 18 you fixed what was broken, delivered what was promised, protected your IP from a misaligned client, encouraged a community leader making a power move, and mapped out exactly what you'd do with $5 million — every dollar allocated, tithe included, $23K in surplus. The prophet asked. You answered.",
+  19: "March 19 — today. Your Forbes-style article goes live. Your SXSW 2027 keynote is drafted. Your $80M executive summary is confirmed. You visualized the standing ovation. It already happened. Now you're just walking into it."
+};
+
+// ─── SUMMARY CARD LOGIC ───────────────────────────────────────────────────────
+const summaryModal = document.getElementById('summaryModal');
+document.getElementById('summaryCardClose').addEventListener('click', () => summaryModal.classList.remove('open'));
+summaryModal.addEventListener('click', e => { if (e.target === summaryModal) summaryModal.classList.remove('open'); });
+
+function openSummaryCard(day, count) {
+  document.getElementById('summaryCardDay').textContent = day;
+  document.getElementById('summaryCardText').textContent = daySummaries[day] || 'Another day of building. Keep going.';
+  document.getElementById('summaryCardCount').textContent = count + ' tasks completed';
+  summaryModal.classList.add('open');
+}
+
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+const searchClear = document.getElementById('searchClear');
+
+function highlight(text, query) {
+  if (!query) return text;
+  const re = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  searchClear.style.display = q ? 'block' : 'none';
+  if (!q) { searchResults.style.display = 'none'; return; }
+
+  const results = [];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // Search seed data
+  for (const day in taskData) {
+    const dayData = taskData[day];
+    dayData.sections.forEach(sec => {
+      const titleMatch = sec.title.toLowerCase().includes(q);
+      sec.tasks.forEach(task => {
+        if (task.toLowerCase().includes(q) || titleMatch) {
+          results.push({ day: parseInt(day), section: sec.title, task, month: currentMonth, year: currentYear });
+        }
+      });
+    });
+  }
+
+  searchResults.innerHTML = '';
+  if (!results.length) {
+    searchResults.innerHTML = '<div class="search-empty">No results found</div>';
+  } else {
+    results.slice(0, 20).forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'search-result-item';
+      item.innerHTML = `
+        <div class="search-result-date">${months[r.month]} ${r.day}, ${r.year}</div>
+        <div class="search-result-section">${highlight(r.section, searchInput.value.trim())}</div>
+        <div class="search-result-task">${highlight(r.task, searchInput.value.trim())}</div>
+      `;
+      item.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClear.style.display = 'none';
+        searchResults.style.display = 'none';
+        if (currentMonth !== r.month || currentYear !== r.year) {
+          currentMonth = r.month; currentYear = r.year;
+          refreshCalendar().then(() => setTimeout(() => openDrawer(r.day), 300));
+        } else {
+          openDrawer(r.day);
+        }
+      });
+      searchResults.appendChild(item);
+    });
+  }
+  searchResults.style.display = 'block';
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchClear.style.display = 'none';
+  searchResults.style.display = 'none';
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#searchWrap')) searchResults.style.display = 'none';
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+(async () => {
+  const stored = await loadStored();
+  buildCalendar(mergeData(stored));
+  // Remove splash from DOM after animation
+  setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    if (splash) splash.remove();
+  }, 2500);
+})();
+
+});
+</script>
+
+<!-- CELEBRATION OVERLAY -->
+<div class="celebrate-bg" id="celebrateBg">
+  <div class="celebrate-card">
+    <span class="celebrate-star">✦</span>
+    <div class="celebrate-headline" id="celebrateHeadline">That's a day well built.</div>
+    <div class="celebrate-sub" id="celebrateDate">March 17 · Logged</div>
+    <div class="celebrate-prompt" id="celebratePrompt">Read this back to yourself — out loud, at least once. What you just documented is evidence. Evidence of motion, intention, and execution. That is worth celebrating.</div>
+    <button class="celebrate-cta" id="celebrateClose">I read it. Let's keep going. ✦</button>
+    <button class="celebrate-skip" id="celebrateSkip">skip for now</button>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div id="installBanner" style="display:none; position:fixed; bottom:0; left:0; right:0; z-index:999; background:#111; border-top:1px solid rgba(201,168,76,0.4); padding:14px 20px; display:none; align-items:center; gap:12px; justify-content:space-between;">
+  <div>
+    <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:#C9A84C;margin-bottom:3px;">Install App</div>
+    <div style="font-size:12px;color:#E8E0D0;font-family:'Jost',sans-serif;font-weight:300;">Add Founder Log to your home screen</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-shrink:0;">
+    <button id="installBtn" style="background:#C9A84C;color:#0A0A0A;border:none;padding:9px 18px;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;border-radius:1px;font-weight:500;">Install</button>
+    <button id="dismissBtn" style="background:none;color:#6B6355;border:1px solid rgba(201,168,76,0.2);padding:9px 12px;font-family:'Jost',sans-serif;font-size:10px;cursor:pointer;border-radius:1px;">✕</button>
+  </div>
+</div>
+
+<script>
+let deferredPrompt;
+const banner = document.getElementById('installBanner');
+const installBtn = document.getElementById('installBtn');
+const dismissBtn = document.getElementById('dismissBtn');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (banner) banner.style.display = 'flex';
+});
+
+if (installBtn) installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  if (banner) banner.style.display = 'none';
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('PWA install:', outcome);
+  deferredPrompt = null;
+});
+
+if (dismissBtn) dismissBtn.addEventListener('click', () => {
+  if (banner) banner.style.display = 'none';
+});
+
+window.addEventListener('appinstalled', () => {
+  if (banner) banner.style.display = 'none';
+  console.log('✦ Founder Log installed');
+});
+</script>
+
+</body>
+</html>
